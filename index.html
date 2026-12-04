@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrava Petroleum</title>
+<meta name="description" content="Petrava Petroleum explores, produces and refines oil and gas across four continents. From deep time to daylight.">
+<meta name="theme-color" content="#041a1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 1C12 1 3 13 3 20a9 9 0 0 0 18 0C21 13 12 1 12 1Z' fill='%23ff5b2e'/%3E%3Crect x='2' y='17' width='20' height='2.2' fill='%23041a1d'/%3E%3Crect x='2' y='22.5' width='20' height='2.2' fill='%23041a1d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="preload" as="image" href="assets/img/hero-rig-golden.webp">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="is-loading">
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ PRELOADER: "spudding in" ============ -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__rig">
+    <span class="loader__pipe"><i></i></span>
+    <svg class="loader__drop" viewBox="0 0 24 32"><path d="M12 1C12 1 3 13 3 20a9 9 0 0 0 18 0C21 13 12 1 12 1Z"/></svg>
+  </div>
+  <p class="loader__label">Spudding in <span id="loaderPct">0</span>%</p>
+  <svg class="loader__wave" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 0h1440v60c-120 40-240 60-360 40S840 30 720 50 480 110 360 90 120 30 0 60Z"/></svg>
+</div>
+
+<!-- ============ CURSOR ============ -->
+<canvas class="trail" id="trail" aria-hidden="true"></canvas>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+<!-- ============ HEADER / NAV ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#surface" aria-label="Petrava Petroleum, back to top">
+    <svg class="brand__mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C12 1 3 13 3 20a9 9 0 0 0 18 0C21 13 12 1 12 1Z"/><rect x="2" y="17" width="20" height="2.2"/><rect x="2" y="22.5" width="20" height="2.2"/></svg>
+    <span class="brand__word">Petrava</span>
+  </a>
+
+  <nav class="nav__links" aria-label="Primary">
+    <div class="goo" aria-hidden="true"><span class="goo__a"></span><span class="goo__b"></span></div>
+    <a href="#operations" data-link>Operations</a>
+    <a href="#barrel" data-link>The barrel</a>
+    <a href="#footprint" data-link>Footprint</a>
+    <a href="#transition" data-link>Transition</a>
+    <a href="#people" data-link>Careers</a>
+  </nav>
+
+  <div class="nav__right">
+    <a class="btn btn--small btn--flare magnetic" href="#contact"><span>Talk to us</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">
+      <span class="menu-btn__txt">Index</span>
+      <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ DEPTH GAUGE (signature navigation) ============ -->
+<aside class="gauge" id="gauge" aria-label="Page depth">
+  <div class="gauge__read">
+    <span class="gauge__num" id="gaugeNum">0</span><span class="gauge__unit">m</span>
+    <span class="gauge__name" id="gaugeName">Surface</span>
+  </div>
+  <div class="gauge__track" id="gaugeTrack">
+    <span class="gauge__fill" id="gaugeFill"></span>
+    <span class="gauge__bit" id="gaugeBit" aria-hidden="true">
+      <svg viewBox="0 0 20 28"><path d="M4 0h12v8l-2 3v4l-4 13-4-13v-4l-2-3Z"/></svg>
+    </span>
+  </div>
+</aside>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<!-- ============ MENU: geological core sample ============ -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site index" hidden>
+  <div class="menu__strata">
+    <a class="stratum st-1" href="#surface">
+      <img class="stratum__img" src="assets/img/hero-rig-golden.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">0 m</span><span class="stratum__title">Surface</span><span class="stratum__note">Where it all comes up</span>
+    </a>
+    <a class="stratum st-2" href="#descent">
+      <img class="stratum__img" src="assets/img/rig-portrait.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">400 m</span><span class="stratum__title">The descent</span><span class="stratum__note">Drill a well with us</span>
+    </a>
+    <a class="stratum st-3" href="#operations">
+      <img class="stratum__img" src="assets/img/harbor-rigs-dusk.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">1,200 m</span><span class="stratum__title">Operations</span><span class="stratum__note">Upstream to downstream</span>
+    </a>
+    <a class="stratum st-4" href="#barrel">
+      <img class="stratum__img" src="assets/img/refinery-night.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">1,900 m</span><span class="stratum__title">Inside a barrel</span><span class="stratum__note">42 gallons, unpacked</span>
+    </a>
+    <a class="stratum st-5" href="#footprint">
+      <img class="stratum__img" src="assets/img/platform-blue.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">2,600 m</span><span class="stratum__title">Footprint</span><span class="stratum__note">Thirty-one assets</span>
+    </a>
+    <a class="stratum st-6" href="#transition">
+      <img class="stratum__img" src="assets/img/jackup-wind.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">3,300 m</span><span class="stratum__title">Transition</span><span class="stratum__note">Lower carbon, engineered</span>
+    </a>
+    <a class="stratum st-7" href="#people">
+      <img class="stratum__img" src="assets/img/worker-yellow.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">4,100 m</span><span class="stratum__title">Careers</span><span class="stratum__note">Everyone goes home</span>
+    </a>
+    <a class="stratum st-8" href="#contact">
+      <img class="stratum__img" src="assets/img/rig-sunset-pink.webp" alt="" loading="lazy" decoding="async">
+      <span class="stratum__depth">4,850 m</span><span class="stratum__title">Contact</span><span class="stratum__note">Strike pay with us</span>
+    </a>
+  </div>
+  <p class="menu__foot">Each band is a rock layer. Pick one and we'll drill straight to it.</p>
+</div>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="surface" data-depth="Surface">
+  <div class="hero__media">
+    <img class="hero__img" src="assets/img/hero-rig-golden.webp" alt="An offshore oil platform standing in a golden haze over a calm sea" width="2400" height="1600" fetchpriority="high">
+    <canvas class="hero__gl" id="heroGl" aria-hidden="true"></canvas>
+    <div class="hero__shade"></div>
+  </div>
+
+  <div class="hero__content">
+    <p class="hero__kicker" data-hero>Petrava Petroleum · exploration, production and refining since 1974</p>
+    <h1 class="hero__title" id="heroTitle">
+      <span class="line"><span>From deep time</span></span>
+      <span class="line"><span><em>to daylight.</em><svg class="swash" viewBox="0 0 420 40" aria-hidden="true"><path d="M6 30C70 8 150 4 214 16s128 22 200-10"/></svg></span></span>
+    </h1>
+    <p class="hero__lead" data-hero>Every barrel we lift started out as sunlight, stored in rock for tens of millions of years. We find it, bring it up and refine it carefully, so cities keep moving while the energy mix changes around them.</p>
+    <div class="hero__ctas" data-hero>
+      <a class="btn btn--flare magnetic" href="#descent"><span>Begin the descent</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m0 0-6-6m6 6 6-6"/></svg></a>
+      <a class="btn btn--ghost magnetic" href="#operations"><span>Our operations</span></a>
+    </div>
+  </div>
+
+  <div class="hero__readouts" data-hero>
+    <div class="readout">
+      <span class="readout__val"><span id="liveBoe">418,600</span></span>
+      <span class="readout__lbl">boe a day, net production</span>
+    </div>
+    <div class="readout">
+      <span class="readout__val" data-count="1287">0</span>
+      <span class="readout__lbl">days without a lost-time injury</span>
+    </div>
+    <div class="readout">
+      <span class="readout__val"><span data-count="31">0</span> assets</span>
+      <span class="readout__lbl">on four continents</span>
+    </div>
+    <a class="scrollcue" href="#origin" aria-label="Scroll down">
+      <svg viewBox="0 0 20 28" aria-hidden="true"><path d="M4 0h12v8l-2 3v4l-4 13-4-13v-4l-2-3Z"/></svg>
+      <span>Scroll to drill</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ FIELD TICKER ============ -->
+<div class="ticker" aria-label="Field readouts, illustrative">
+  <div class="ticker__track" id="tickerTrack">
+    <span>Gulf of Mexico · deepwater hub <b>96,000 boe/d</b></span>
+    <span>Niger Delta · gas-to-power <b>71,000 boe/d</b></span>
+    <span>Santos Basin · pre-salt FPSO <b>62,000 boe/d</b></span>
+    <span>Permian Basin · 410 wells <b>58,000 boe/d</b></span>
+    <span>North Sea · two platforms <b>44,000 boe/d</b></span>
+    <span>Western Australia · LNG <b>4.2 Mtpa</b></span>
+    <span>Flaring this quarter <b>−38%</b></span>
+    <span>Fleet uptime <b>98.6%</b></span>
+  </div>
+</div>
+
+<!-- ============ ORIGIN / MANIFESTO ============ -->
+<section class="origin" id="origin" data-depth="Origin">
+  <img class="origin__bg" src="assets/img/pumpjack-night.webp" alt="" loading="lazy" decoding="async">
+  <div class="wrap">
+    <p class="label" data-reveal>Where a barrel begins</p>
+    <p class="manifesto" id="manifesto">A barrel of crude is ancient sunlight. Plankton caught it in warm, shallow seas, sank into the mud, and the earth pressed and cooked it for millions of years. Lifting that inheritance is a privilege, and we treat every metre we drill and every molecule we move like one.</p>
+    <div class="origin__facts">
+      <div class="fact" data-reveal>
+        <span class="fact__n">60–120 °C</span>
+        <span class="fact__t">The “oil window”: the temperature range where buried organic matter slowly turns into crude.</span>
+      </div>
+      <div class="fact" data-reveal>
+        <span class="fact__n">2–4 km</span>
+        <span class="fact__t">Typical depth where that window sits, which is why our wells go as deep as they do.</span>
+      </div>
+      <div class="fact" data-reveal>
+        <span class="fact__n">Pores, not lakes</span>
+        <span class="fact__t">Oil doesn't pool in caverns. It sits in the microscopic spaces between grains of rock.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE DESCENT (sticky drill-down) ============ -->
+<section class="descent" id="descent" data-depth="The descent">
+  <div class="descent__sticky">
+    <div class="descent__copy">
+      <p class="label">The descent</p>
+      <h2 class="h2">Drill a well with us, <em>one scroll at a time.</em></h2>
+      <ol class="stages" id="stages">
+        <li class="stage is-on">
+          <span class="stage__range">0 – 270 m · Surface &amp; soil</span>
+          <h3>Seismic before steel</h3>
+          <p>Before a bit turns, sound waves map the rock. Geoscientists read the echoes and build a 3D model of the subsurface, kilometres down.</p>
+        </li>
+        <li class="stage">
+          <span class="stage__range">270 – 1,210 m · Sandstone aquifer</span>
+          <h3>Groundwater comes first</h3>
+          <p>Steel casing is cemented through every freshwater zone and pressure-tested before drilling continues, so the aquifer stays sealed off from the well.</p>
+        </li>
+        <li class="stage">
+          <span class="stage__range">1,210 – 2,700 m · Shale</span>
+          <h3>Steering through stone</h3>
+          <p>Measurement-while-drilling tools send data up the pipe in real time, and rotary steerable systems bend the well a few degrees at a time.</p>
+        </li>
+        <li class="stage">
+          <span class="stage__range">2,700 – 3,110 m · Cap rock</span>
+          <h3>The seal that kept the secret</h3>
+          <p>A tight layer of limestone trapped oil and gas beneath it for millions of years. We cross it with weighted mud, and blowout preventers that can shut the well in seconds.</p>
+        </li>
+        <li class="stage">
+          <span class="stage__range">3,110 m and below · Reservoir</span>
+          <h3>Strike the pay zone</h3>
+          <p>The well turns horizontal and runs through the oil leg, between the gas cap above and the water below, for over a kilometre of productive rock.</p>
+        </li>
+      </ol>
+    </div>
+
+    <figure class="descent__fig" aria-label="Cross-section of a well drilled through rock layers into an oil reservoir">
+      <svg class="xsec" id="xsec" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="xsecTitle">
+        <title id="xsecTitle">A geological cross-section: soil, sandstone, shale, cap rock, then a domed reservoir holding gas, oil and water. A well descends and turns horizontal inside the oil layer.</title>
+        <defs>
+          <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="90"><stop offset="0" stop-color="#0b3238"/><stop offset="1" stop-color="#e9925a"/></linearGradient>
+          <pattern id="pSand" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#b98a52"/><circle cx="3" cy="4" r="1.2" fill="#8d6638"/><circle cx="10" cy="10" r="1.2" fill="#8d6638"/><circle cx="11" cy="2" r=".8" fill="#d6ab72"/></pattern>
+          <pattern id="pSoil" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#4a3727"/><path d="M0 7h4M6 3h4" stroke="#33251a" stroke-width="1.4"/></pattern>
+          <pattern id="pShale" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#2b3536"/><path d="M0 5h14M20 5h14" stroke="#3f4c4d" stroke-width="1.5"/><path d="M8 9.5h10M28 .5h8" stroke="#212a2b" stroke-width="1"/></pattern>
+          <pattern id="pLime" width="36" height="18" patternUnits="userSpaceOnUse"><rect width="36" height="18" fill="#8b8676"/><path d="M0 .5h36M0 9.5h36M12 0v9M30 0v9M3 9v9M21 9v9" stroke="#6b675a" stroke-width="1.2"/></pattern>
+          <pattern id="pRes" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#191210"/><circle cx="3" cy="3" r="1.6" fill="#3a2a1d"/><circle cx="9" cy="9" r="1.6" fill="#3a2a1d"/></pattern>
+          <pattern id="pBase" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#10191a"/><path d="M0 24 24 0" stroke="#172324" stroke-width="2"/></pattern>
+          <linearGradient id="gOil" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fd1c5"/><stop offset=".35" stop-color="#7a5cff"/><stop offset=".65" stop-color="#ff5b2e"/><stop offset="1" stop-color="#e9b65c"/></linearGradient>
+          <clipPath id="cRes"><path id="resClip"/></clipPath>
+          <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="-900" y="-700" width="2400" height="790" fill="url(#gSky)"/>
+        <g id="xLayers"></g>
+        <g id="xFluids" clip-path="url(#cRes)"></g>
+        <g id="xAxis" class="xsec__axis"></g>
+        <g class="derrick" stroke="#efeee8" stroke-width="1.6" fill="none">
+          <path d="M286 90 296 28h8l10 62M289 72h22M292 54h16M295 38h10M289 72l19-18M292 54l13-16"/>
+          <path d="M270 90h60" stroke-width="3"/>
+        </g>
+        <path id="wellGhost" class="well-ghost" d="M300 90V560C300 640 330 690 410 690H520"/>
+        <path id="well" class="well" d="M300 90V560C300 640 330 690 410 690H520"/>
+        <g id="bit" class="bit" filter="url(#fGlow)"><circle r="7"/><circle r="15" class="bit__ring"/></g>
+        <g class="xsec__tags" id="xTags"></g>
+      </svg>
+      <figcaption class="descent__hud">
+        <span><b id="hudMd">0</b> m <small>measured depth</small></span>
+        <span><b id="hudTvd">0</b> m <small>true vertical depth</small></span>
+        <span><b id="hudLayer">Surface</b> <small>formation</small></span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ OPERATIONS ============ -->
+<section class="ops band--light" id="operations" data-depth="Operations">
+  <div class="wrap">
+    <div class="head">
+      <p class="label" data-reveal>Operations</p>
+      <h2 class="h2" data-reveal>One continuous line, <em>from reservoir to road.</em></h2>
+      <p class="head__lead" data-reveal>We own the whole journey of a molecule: we find it, lift it, move it, refine it and deliver it. Nothing gets lost between hand-offs, because there aren't any.</p>
+    </div>
+
+    <div class="ops__panels" id="opsPanels">
+      <article class="panel is-open" tabindex="0" data-cursor="Open">
+        <img src="assets/img/platform-blue.webp" alt="A steel offshore production platform in deep blue water" loading="lazy" decoding="async">
+        <div class="panel__body">
+          <span class="panel__tag">Upstream</span>
+          <h3>Find &amp; produce</h3>
+          <p>Exploration, appraisal and production, from Permian shale pads to deepwater platforms in 1,800 metres of water.</p>
+          <ul><li>Seismic imaging &amp; exploration</li><li>Deepwater developments</li><li>Onshore unconventional</li><li>Enhanced oil recovery</li></ul>
+          <span class="panel__metric"><b>418.6k</b> boe/d net production</span>
+        </div>
+      </article>
+      <article class="panel" tabindex="0" data-cursor="Open">
+        <img src="assets/img/tanks-storm.webp" alt="Large storage tanks at a terminal under a dark storm sky" loading="lazy" decoding="async">
+        <div class="panel__body">
+          <span class="panel__tag">Midstream</span>
+          <h3>Move &amp; store</h3>
+          <p>Pipelines, terminals, storage and LNG that keep supply steady when weather, markets and demand don't.</p>
+          <ul><li>6,400 km of pipelines</li><li>LNG liquefaction</li><li>Terminals &amp; tank farms</li><li>Marine logistics</li></ul>
+          <span class="panel__metric"><b>6,400 km</b> of pipeline</span>
+        </div>
+      </article>
+      <article class="panel" tabindex="0" data-cursor="Open">
+        <img src="assets/img/refinery-night.webp" alt="A refinery lit up at night with red and white chimneys" loading="lazy" decoding="async">
+        <div class="panel__body">
+          <span class="panel__tag">Downstream</span>
+          <h3>Refine &amp; deliver</h3>
+          <p>Three refineries turn crude into fuels, lubricants and petrochemical feedstocks, with real-time optimisation running every unit.</p>
+          <ul><li>Fuels &amp; aviation</li><li>Lubricants</li><li>Petrochemicals</li><li>Retail &amp; wholesale</li></ul>
+          <span class="panel__metric"><b>640k</b> bbl/d refining capacity</span>
+        </div>
+      </article>
+      <article class="panel" tabindex="0" data-cursor="Open">
+        <img src="assets/img/refinery-ring.webp" alt="A refinery skyline with a large circular steel structure in front" loading="lazy" decoding="async">
+        <div class="panel__body">
+          <span class="panel__tag">New energy</span>
+          <h3>Capture &amp; convert</h3>
+          <p>Carbon capture and storage, low-carbon hydrogen and gas-to-power projects that rely on the same skills as our oil business.</p>
+          <ul><li>CO₂ capture &amp; storage</li><li>Blue hydrogen</li><li>Gas-to-power</li><li>Site electrification</li></ul>
+          <span class="panel__metric"><b>1.1 Mt</b> CO₂ stored to date</span>
+        </div>
+      </article>
+    </div>
+
+    <svg class="pipeline" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path class="pipeline__pipe" d="M0 30H1200"/>
+      <path class="pipeline__flow" d="M0 30H1200"/>
+      <g class="pipeline__nodes"><circle cx="150" cy="30" r="7"/><circle cx="450" cy="30" r="7"/><circle cx="750" cy="30" r="7"/><circle cx="1050" cy="30" r="7"/></g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ INSIDE A BARREL ============ -->
+<section class="barrel band--light2" id="barrel" data-depth="Inside a barrel">
+  <div class="wrap barrel__grid">
+    <div class="barrel__copy">
+      <p class="label" data-reveal>Inside a barrel</p>
+      <h2 class="h2" data-reveal>Forty-two gallons go in. <em>About forty-five come out.</em></h2>
+      <p class="head__lead" data-reveal>Refining cracks heavy molecules into lighter, less dense ones, so the products take up more room than the crude did. That extra volume is called <em>processing gain</em>. Hover or tap a layer to see what each part becomes.</p>
+
+      <div class="unit-toggle" role="group" aria-label="Units">
+        <button class="is-on" data-unit="gal" aria-pressed="true">Gallons</button>
+        <button data-unit="l" aria-pressed="false">Litres</button>
+      </div>
+
+      <ul class="legend" id="legend"></ul>
+      <p class="source">Average products from one 42-gallon barrel of crude at U.S. refineries in 2023, per the U.S. Energy Information Administration. “Other” is the remainder up to EIA's ~45-gallon total.</p>
+    </div>
+
+    <div class="barrel__visual">
+      <div class="drum" id="drum">
+        <div class="drum__fill" id="drumFill"></div>
+        <span class="drum__rib r1"></span><span class="drum__rib r2"></span>
+        <div class="drum__lid"></div>
+      </div>
+      <div class="drum__callout" id="drumCallout" aria-live="polite">
+        <span class="drum__big" id="calloutVal">45.0</span>
+        <span class="drum__unit" id="calloutUnit">gallons of product</span>
+        <span class="drum__name" id="calloutName">from one barrel of crude</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTPRINT / GLOBE ============ -->
+<section class="footprint" id="footprint" data-depth="Footprint">
+  <div class="wrap footprint__grid">
+    <div class="footprint__copy">
+      <p class="label" data-reveal>Footprint</p>
+      <h2 class="h2" data-reveal>Thirty-one assets. <em>One standard everywhere.</em></h2>
+      <p class="head__lead" data-reveal>The same safety case, the same emissions rules and the same respect for the communities next door, whether we're in Texas or the Niger Delta. Drag the globe, or pick a region.</p>
+      <div class="regions" id="regions" role="list"></div>
+    </div>
+    <div class="footprint__stage">
+      <div class="globe" id="globeWrap" data-cursor="Drag">
+        <canvas id="globe" aria-label="Rotating globe showing Petrava operating regions" role="img"></canvas>
+      </div>
+      <div class="site-card" id="siteCard" aria-live="polite">
+        <span class="site-card__kind" id="siteKind"></span>
+        <h3 id="siteName"></h3>
+        <p id="siteDesc"></p>
+        <span class="site-card__stat" id="siteStat"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERFORMANCE GAUGES ============ -->
+<section class="perf" id="performance" data-depth="Performance">
+  <div class="wrap">
+    <div class="head head--center">
+      <p class="label" data-reveal>Performance</p>
+      <h2 class="h2" data-reveal>Read like a wellhead: <em>honestly, continuously.</em></h2>
+    </div>
+    <div class="dials" id="dials"></div>
+  </div>
+</section>
+
+<!-- ============ TRANSITION ============ -->
+<section class="transition band--light" id="transition" data-depth="Transition">
+  <div class="wrap transition__grid">
+    <div>
+      <p class="label" data-reveal>Energy transition</p>
+      <h2 class="h2" data-reveal>Lower carbon is an engineering problem. <em>We like those.</em></h2>
+      <p class="head__lead" data-reveal>The world will need oil and gas for decades. It also needs them to be produced with far less carbon. We publish our targets and report against them every quarter.</p>
+      <ul class="targets" id="targets">
+        <li><div class="targets__row"><span>Zero routine flaring</span><b>2030</b></div><div class="bar"><i style="--p:72%"></i></div><small>72% of routine flaring already eliminated</small></li>
+        <li><div class="targets__row"><span>Methane intensity at or below 0.05%</span><b>2030</b></div><div class="bar"><i style="--p:62%"></i></div><small>From 0.21% in 2019 to 0.08% today</small></li>
+        <li><div class="targets__row"><span>4 Mt of CO₂ stored every year</span><b>2035</b></div><div class="bar"><i style="--p:28%"></i></div><small>1.1 Mt a year of capacity now running</small></li>
+        <li><div class="targets__row"><span>Half of site power from renewables</span><b>2030</b></div><div class="bar"><i style="--p:41%"></i></div><small>41% today across operated assets</small></li>
+      </ul>
+    </div>
+
+    <div class="compare" id="compare" data-cursor="Slide">
+      <img src="assets/img/jackup-wind.webp" alt="A jack-up rig at sea with wind turbines on the horizon" loading="lazy" decoding="async">
+      <div class="compare__top" id="compareTop">
+        <img src="assets/img/refinery-smoke.webp" alt="An industrial plant with smoke stacks under a grey sky" loading="lazy" decoding="async">
+      </div>
+      <span class="compare__tag compare__tag--l">Then</span>
+      <span class="compare__tag compare__tag--r">Next</span>
+      <span class="compare__handle" id="compareHandle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+      <input class="compare__range" id="compareRange" type="range" min="0" max="100" value="50" aria-label="Compare then and next">
+    </div>
+  </div>
+</section>
+
+<!-- ============ HERITAGE TIMELINE ============ -->
+<section class="heritage" id="heritage" data-depth="Heritage">
+  <div class="wrap">
+    <div class="head head--row">
+      <div>
+        <p class="label" data-reveal>Heritage</p>
+        <h2 class="h2" data-reveal>Fifty-two years of <em>core samples.</em></h2>
+      </div>
+      <div class="scroller-btns">
+        <button class="round-btn" id="tlPrev" aria-label="Previous milestone"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <button class="round-btn" id="tlNext" aria-label="Next milestone"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="timeline" id="timeline" tabindex="0" aria-label="Company milestones, scroll sideways"></div>
+</section>
+
+<!-- ============ PEOPLE / CAREERS ============ -->
+<section class="people band--light" id="people" data-depth="Careers">
+  <div class="wrap">
+    <div class="head">
+      <p class="label" data-reveal>People &amp; careers</p>
+      <h2 class="h2" data-reveal>Eleven thousand people. <em>One rule: everyone goes home.</em></h2>
+    </div>
+
+    <div class="mosaic">
+      <figure class="m1" data-reveal><img src="assets/img/worker-yellow.webp" alt="A bearded crew member in yellow wet gear gripping a steel line" loading="lazy" decoding="async"></figure>
+      <figure class="m2" data-reveal><img src="assets/img/worker-orange.webp" alt="A worker in an orange hard hat inside a red steel structure" loading="lazy" decoding="async"></figure>
+      <figure class="m4" data-reveal><img src="assets/img/worker-walk.webp" alt="A worker walking through a corridor of pipework, black and white" loading="lazy" decoding="async"></figure>
+      <div class="m5 quote-card" data-reveal>
+        <p>Stop-work authority belongs to every person on site, from a first-week trainee to the asset manager. Nobody is ever questioned for using it.</p>
+        <span>Our safety principle no. 1</span>
+      </div>
+    </div>
+
+    <div class="jobs">
+      <div class="jobs__head">
+        <h3 class="h3">Open roles</h3>
+        <div class="chips" id="chips" role="group" aria-label="Filter roles">
+          <button class="chip is-on" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="Engineering" aria-pressed="false">Engineering</button>
+          <button class="chip" data-f="Geoscience" aria-pressed="false">Geoscience</button>
+          <button class="chip" data-f="Operations" aria-pressed="false">Operations</button>
+          <button class="chip" data-f="Digital" aria-pressed="false">Digital</button>
+        </div>
+      </div>
+      <ul class="jobs__list" id="jobs"></ul>
+      <p class="source">Sample listings for this website design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIELD NOTES ============ -->
+<section class="notes" id="notes" data-depth="Field notes">
+  <div class="wrap">
+    <div class="head head--row">
+      <div>
+        <p class="label" data-reveal>Field notes</p>
+        <h2 class="h2" data-reveal>Stories from <em>the deep end.</em></h2>
+      </div>
+      <p class="source">Sample articles.</p>
+    </div>
+    <ul class="notes__list" id="notesList">
+      <li><a href="#notes" data-img="assets/img/platform-dusk.webp" data-cursor="Read"><span class="notes__cat">Drilling</span><span class="notes__title">How a 1.4 km lateral stays inside a 20-metre pay zone</span><span class="notes__date">Nov 2026</span></a></li>
+      <li><a href="#notes" data-img="assets/img/pumpjack-red-sunset.webp" data-cursor="Read"><span class="notes__cat">Low carbon</span><span class="notes__title">Gas-to-power: turning a flare into a town's electricity</span><span class="notes__date">Oct 2026</span></a></li>
+      <li><a href="#notes" data-img="assets/img/pipes-bw.webp" data-cursor="Read"><span class="notes__cat">Carbon capture</span><span class="notes__title">What our first million tonnes of stored CO₂ taught us</span><span class="notes__date">Sep 2026</span></a></li>
+      <li><a href="#notes" data-img="assets/img/tanks-snow.webp" data-cursor="Read"><span class="notes__cat">People</span><span class="notes__title">Inside the control room that never sleeps</span><span class="notes__date">Aug 2026</span></a></li>
+    </ul>
+  </div>
+  <div class="notes__float" id="notesFloat" aria-hidden="true"><img alt="" id="notesFloatImg"></div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact" data-depth="Contact">
+  <img class="contact__bg" src="assets/img/rig-sunset-pink.webp" alt="" loading="lazy" decoding="async">
+  <div class="wrap contact__grid">
+    <div>
+      <p class="label" data-reveal>Contact</p>
+      <h2 class="h2 h2--xl" data-reveal>Let's go deeper, <em>together.</em></h2>
+      <p class="head__lead" data-reveal>Partnerships, supply, investors, media or careers: tell us what you're working on and the right team will get back to you within two working days.</p>
+      <ul class="offices">
+        <li><b>Houston</b><span>houston@petrava.example</span></li>
+        <li><b>Aberdeen</b><span>aberdeen@petrava.example</span></li>
+        <li><b>Lagos</b><span>lagos@petrava.example</span></li>
+        <li><b>Abu Dhabi</b><span>abudhabi@petrava.example</span></li>
+      </ul>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div class="field"><input id="fName" name="name" required autocomplete="name" placeholder=" "><label for="fName">Your name</label></div>
+      <div class="field"><input id="fOrg" name="org" autocomplete="organization" placeholder=" "><label for="fOrg">Company</label></div>
+      <div class="field"><input id="fMail" name="email" type="email" required autocomplete="email" placeholder=" "><label for="fMail">Email</label></div>
+      <div class="field field--select">
+        <select id="fTopic" name="topic" required>
+          <option value="" selected disabled>Choose a topic</option>
+          <option>Partnerships &amp; joint ventures</option>
+          <option>Supply &amp; trading</option>
+          <option>Investor relations</option>
+          <option>Media</option>
+          <option>Careers</option>
+        </select>
+        <label for="fTopic" class="sr-only">Topic</label>
+      </div>
+      <div class="field field--area"><textarea id="fMsg" name="message" rows="4" required placeholder=" "></textarea><label for="fMsg">How can we help?</label></div>
+      <button class="btn btn--flare btn--block magnetic" type="submit"><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m0 0-6-6m6 6-6 6"/></svg></button>
+      <p class="form__msg" id="formMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot" data-depth="Reservoir">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__cols">
+        <div><h4>Company</h4><a href="#origin">About</a><a href="#heritage">Heritage</a><a href="#performance">Performance</a><a href="#notes">Field notes</a></div>
+        <div><h4>Business</h4><a href="#operations">Upstream</a><a href="#operations">Midstream</a><a href="#operations">Downstream</a><a href="#transition">New energy</a></div>
+        <div><h4>Connect</h4><a href="#people">Careers</a><a href="#contact">Contact</a><a href="#contact">Investors</a><a href="#contact">Media</a></div>
+      </div>
+      <button class="surface-btn magnetic" id="toTop"><span>Return to surface</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg></button>
+    </div>
+    <div class="wordmark" aria-hidden="true">
+      <svg viewBox="0 0 1000 210">
+        <defs>
+          <clipPath id="wmClip"><text x="500" y="170" text-anchor="middle">Petrava</text></clipPath>
+          <linearGradient id="wmCrude" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a1e"/><stop offset=".35" stop-color="#3b2412"/><stop offset="1" stop-color="#140c07"/></linearGradient>
+          <linearGradient id="wmSheen" x1="0" x2="1"><stop offset="0" stop-color="#2fd1c5"/><stop offset=".3" stop-color="#7a5cff"/><stop offset=".55" stop-color="#ff5b2e"/><stop offset=".8" stop-color="#e9b65c"/><stop offset="1" stop-color="#2fd1c5"/></linearGradient>
+        </defs>
+        <text class="wordmark__outline" x="500" y="170" text-anchor="middle">Petrava</text>
+        <g clip-path="url(#wmClip)">
+          <g class="wordmark__oil">
+            <path d="M0 120c60-18 120-18 180 0s120 18 180 0 120-18 180 0 120 18 180 0 120-18 180 0 120 18 180 0 120-18 180 0 120 18 180 0V260H0Z" fill="url(#wmCrude)"/>
+            <path d="M0 120c60-18 120-18 180 0s120 18 180 0 120-18 180 0 120 18 180 0 120-18 180 0 120 18 180 0 120-18 180 0 120 18 180 0" fill="none" stroke="url(#wmSheen)" stroke-width="5"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="foot__base">
+      <span>© 2026 Petrava Petroleum</span>
+      <span>Petrava is a fictional company created for this website. Assets, figures, targets and listings are illustrative. Barrel yields: U.S. EIA (2023). Photography: Unsplash.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- gooey filter for the nav indicator -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c6a70"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff5b2e"/></linearGradient>
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter>
+</svg>
+
+<script src="assets/js/land.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
