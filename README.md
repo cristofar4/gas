@@ -1,9 +1,8 @@
-# Petrava Petroleum: an oil & gas website
+# PetroNova Oil & Gas: an oil & gas website
 
-A one-page website for a petroleum company, built around one idea: **the page is a borehole.**
-Scrolling drills the well. A depth gauge counts the metres, the menu is a geological core sample, and the page gets darker the deeper you go, down to the reservoir at the footer.
+A one-page website for an energy company, built from the PetroNova mockup and taken further: real photography, an orbital navigation bar with a live 3D Earth at its centre, WebGL scene transitions and scroll-driven storytelling.
 
-Plain HTML, CSS and JavaScript. No build step and no frameworks.
+Plain HTML, CSS and JavaScript. No build step.
 
 ## Run it
 
@@ -14,54 +13,59 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-To publish it, push to GitHub Pages, Netlify or any static host. Everything is relative, so the folder works as-is.
+To publish it, push to GitHub Pages, Netlify or any static host. Every path is relative, so the folder works as-is.
 
 ## What's inside
 
 | Section | What it does |
 | --- | --- |
-| Preloader | “Spudding in”: a drill pipe fills while the hero photo and fonts load, then lifts away on a wave. |
-| Hero | Full-bleed offshore rig photo. A WebGL shader makes the picture ripple like an oil sheen under the cursor. The headline uses curly Fraunces italics, with a hand-drawn underline. |
-| Depth gauge nav | Fixed drill-depth meter (0 to 4,850 m) with a spinning bit. Each tick is a section you can jump to. On phones it becomes a progress bar. |
-| Gooey nav | The link highlight moves between links like a blob of liquid (SVG goo filter). |
-| Core-sample menu | Full-screen index where each link is a rock layer, drawn with standard geologic map patterns. Hovering a layer opens it and shows a photo. |
-| Origin | The manifesto lights up word by word as you scroll. |
-| The descent | A pinned, scroll-driven geological cross-section: the well drills through soil, sandstone, shale and cap rock, then turns horizontal in the oil leg. Includes live depth readouts. |
-| Operations | Expanding photo panels for upstream, midstream, downstream and new energy, plus an animated pipeline. |
-| Inside a barrel | Interactive drum showing what one 42-gallon barrel of crude becomes (U.S. EIA 2023 data), with a gallons/litres toggle. |
-| Footprint | Draggable 3D dotted globe with operating regions, animated shipping routes and a detail card. |
-| Performance | SVG pressure-gauge dials that sweep to each KPI. |
-| Transition | Then/next photo comparison slider, plus target progress bars. |
-| Heritage | Horizontal timeline of “core sample” cards (native scroll-snap, with buttons and arrow keys). |
-| Careers | Photo mosaic, plus a job list with filters. |
-| Field notes | Article list; a preview image follows the cursor. |
-| Contact | Form with floating labels and validation. |
-| Footer | Giant wordmark that fills with crude oil and an iridescent sheen. |
+| Preloader | The logo ignites inside a progress ring that tracks the fonts and hero photo actually loading. The page is then revealed through an expanding iris with a flame-coloured edge. |
+| Orbit nav | A curved glass orbit with a real, rotating WebGL Earth at its centre, ringed by a comet. The menu items ride the rim of the orbit, and a glowing bubble slides along the curve to the hovered or current section. On scroll the orbit tucks in under a curved glass canopy. On scroll down the header hides, and it returns when you scroll up. |
+| Portal menu | "Student/Partner Portal" dropdown with student, partner, supplier and investor entries. |
+| Hero | Three full-screen photos that change with a WebGL "ember burn": the next scene burns through the current one along a glowing edge. It also has a slow Ken Burns zoom, mouse parallax and rising embers. The headline letters flip up in 3D, and "Beyond" carries a moving flame sheen. Scene tabs show autoplay progress. |
+| Stats capsule | A glass capsule with a light beam running around its border. It holds two pages of counters with arrow controls. |
+| Marquee | Outlined service names whose speed and skew react to how fast you scroll. |
+| About | Clip-path photo reveal, floating portrait, rotating values badge and a counter. |
+| Services | Four neon glass cards with 3D tilt, a cursor spotlight and a photo that fades in on hover. |
+| Value chain | Pinned horizontal scroll through six stages, from Discover to Transition. A pipeline fills with flowing light and its nodes light up as you go. On phones it becomes a swipeable rail. |
+| Projects | A skewed 3D card deck. Use drag or swipe, the arrow keys or the buttons, or let it autoplay with a progress bar. |
+| Global presence | A real Earth (NASA day, night lights, clouds, ocean glint and atmosphere) that you can drag. Pick a region and the globe turns to it. Arcs and pulsing markers are drawn live over the globe. |
+| Innovation | A holographic globe floating over a rotating platform, with wind turbines. Technology tabs scramble the headline figure and swap the floating chips. |
+| Net Zero roadmap | Progress rings and a timeline that fills as you scroll. |
+| Careers | An accordion photo gallery. |
+| Insights | Article cards. |
+| Connect | Form with floating labels, topic chips and validation. |
+| Footer | Newsletter, and a giant wordmark that fills with flame as you arrive. |
 
-It also has a custom cursor with an oil-sheen trail, magnetic buttons, scroll reveals and counters. Motion turns off under `prefers-reduced-motion`. The layout works down to 360 px wide.
+It also has a custom cursor with context labels, magnetic buttons, a back-to-top progress ring and a cinematic showreel ("Watch Video"). Smooth scrolling uses Lenis. Under `prefers-reduced-motion`, smooth scrolling, pinning and the WebGL transitions turn off. The layout works down to 360 px wide.
 
 ## Make it yours
 
-- **Company name**: “Petrava” is a placeholder brand. Search and replace it in `index.html` and `assets/js/main.js`.
-- **Figures, sites, jobs, milestones**: all illustrative. Edit the data arrays at the top of `assets/js/main.js` (`SITES`, `DIALS`, `MILESTONES`, `JOBS`) and the copy in `index.html`.
-- **Colours and fonts**: CSS variables at the top of `assets/css/style.css`.
-- **Contact form**: it validates but doesn't send anything yet. Connect it to your email service, CRM or a form backend in the `CONTACT FORM` block of `main.js`.
+- **Company name and copy**: "PetroNova" is a demonstration brand. Edit `index.html`.
+- **Data**: projects (`PJ`), regions and sites (`REG`), technologies (`TECH`) and showreel slides (`REEL`) are arrays in `assets/js/nova.js`. All figures are illustrative.
+- **Colours and fonts**: CSS variables at the top of `assets/css/nova.css`.
+- **Forms**: both validate but don't send anything. They say so when submitted. Connect them to your email service, CRM or form backend in the `FORMS` block of `nova.js`.
 
 ## Files
 
 ```
-index.html
-assets/css/style.css
-assets/js/main.js     interactions
-assets/js/land.js     globe land dots (generated from Natural Earth 1:50m via world-atlas)
-assets/img/*.webp     photography
+index.html               PetroNova
+assets/css/nova.css
+assets/js/nova.js        interactions and motion
+assets/js/nova-gl.js     WebGL: hero scene transitions, real and holographic globes
+assets/vendor/           GSAP 3.13 (with ScrollTrigger and SplitText), Lenis 1.1
+assets/img/nova/         photography
+assets/img/earth/        Earth textures (full size, plus small versions for the nav globe)
+
+petrava.html             concept 1: "Petrava", the borehole site
+assets/css/style.css, assets/js/main.js, assets/js/land.js, assets/img/*.webp
 ```
 
 ## Credits
 
 - Photography: [Unsplash](https://unsplash.com), free under the Unsplash License.
-- Barrel yields: U.S. Energy Information Administration, *Refining crude oil: inputs and outputs* (2023 averages).
-- Land outlines: Natural Earth, via the `world-atlas` package.
-- Fonts: Fraunces, Geist and Geist Mono (Google Fonts).
+- Earth textures: NASA Blue Marble and Black Marble imagery, via the `three-globe` example images.
+- Motion: [GSAP](https://gsap.com) (free under the GSAP Standard License) and [Lenis](https://github.com/darkroomengineering/lenis) (MIT).
+- Fonts: Archivo and Plus Jakarta Sans (Google Fonts).
 
-Petrava is a fictional company. Its assets, figures, targets and listings are illustrative.
+PetroNova and Petrava are fictional companies. Their figures, projects, articles and listings are illustrative.
