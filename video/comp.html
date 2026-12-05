@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PetroNova promo: composition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=block" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+:root { --abyss: #02050f; --amber: #ffb21e; --mute: #9aa8c8; --g-flame: linear-gradient(100deg, #ffd23f 0%, #ffb21e 30%, #ff7a18 68%, #ff4d1a 100%); }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--abyss); color: #e8eefc; font-family: 'Plus Jakarta Sans', sans-serif; --r: 0px; }
+#cam { position: absolute; inset: 0; }
+.sc { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+.full > img, .scr > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.persp { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 45%; }
+
+/* ---------- devices ---------- */
+.browser { position: absolute; width: var(--w); border-radius: 18px; overflow: hidden; background: #0b1226;
+  box-shadow: 0 70px 160px -40px rgba(0, 0, 0, .95), 0 0 0 1px rgba(160, 190, 255, .18), 0 0 120px -30px rgba(58, 134, 255, .45); }
+.bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 18px; background: linear-gradient(#17213f, #0f1733); border-bottom: 1px solid rgba(160, 190, 255, .1); position: relative; }
+.bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
+.url { position: absolute; left: 50%; transform: translateX(-50%); height: 26px; padding: 0 16px; border-radius: 8px; display: flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, .07); font: 500 13.5px/1 'Plus Jakarta Sans'; color: #b5c1dc; white-space: nowrap; }
+.url svg { width: 12px; height: 12px; }
+.scr { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #050a18; }
+.browser::after, .phone::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .09), transparent 30%, transparent 70%, rgba(255, 255, 255, .04)); }
+.phone { position: absolute; width: var(--w); padding: 11px; border-radius: 54px; background: linear-gradient(145deg, #39446a, #11172c 45%, #262f52);
+  box-shadow: 0 60px 120px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(180, 200, 255, .25), inset 0 0 0 2px rgba(0, 0, 0, .6); }
+.phone .scr { aspect-ratio: 412 / 892; border-radius: 44px; }
+.phone .island { position: absolute; z-index: 3; top: 22px; left: 50%; width: 30%; height: 26px; transform: translateX(-50%); border-radius: 20px; background: #000; }
+
+/* ---------- type ---------- */
+.big { font-family: 'Archivo', sans-serif; font-style: italic; font-weight: 800; font-stretch: 115%; letter-spacing: -.02em; line-height: .92; white-space: nowrap; }
+.flame { background: var(--g-flame); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.outline { color: transparent; -webkit-text-stroke: 2.5px rgba(235, 242, 255, .9); }
+.kick { position: absolute; display: flex; align-items: center; gap: 18px; font: 600 19px/1 'Plus Jakarta Sans'; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); opacity: 0; }
+.kick::after { content: ''; width: 70px; height: 2px; background: linear-gradient(90deg, var(--amber), transparent); }
+.tag { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 13px 22px 13px 16px; border-radius: 999px; opacity: 0;
+  font: 600 18px/1 'Plus Jakarta Sans'; color: #e3eafb; background: rgba(8, 15, 38, .78); border: 1px solid rgba(160, 190, 255, .25); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9); }
+.tag::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px 2px rgba(255, 150, 30, .9); }
+.ch { display: inline-block; will-change: transform; }
+
+/* ---------- S0 cold open ---------- */
+.s0-glow { position: absolute; inset: 0; background: radial-gradient(900px 600px at 50% 42%, rgba(30, 70, 190, .35), transparent 70%); opacity: 0; }
+.s0-group { position: absolute; inset: 0; transform-origin: 50% 42%; }
+.spark { position: absolute; left: 960px; top: 410px; width: 26px; height: 26px; margin: -13px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, #ffd27a 45%, rgba(255, 140, 30, .6) 65%, transparent 72%); box-shadow: 0 0 60px 30px rgba(255, 160, 50, .55); opacity: 0; }
+.streak { position: absolute; left: 0; right: 0; top: 408px; height: 4px; background: linear-gradient(90deg, transparent, rgba(120, 170, 255, .7) 30%, #fff 50%, rgba(120, 170, 255, .7) 70%, transparent);
+  filter: blur(1.5px); box-shadow: 0 0 22px 4px rgba(120, 170, 255, .55); opacity: 0; }
+.logo0 { position: absolute; left: 960px; top: 410px; width: 300px; height: 300px; margin: -150px; opacity: 0; }
+.ring0 { position: absolute; inset: 0; overflow: visible; }
+.ring0 circle { fill: none; stroke: url(#gRing); stroke-width: 2.5; stroke-dasharray: 578; stroke-dashoffset: 578; filter: drop-shadow(0 0 8px rgba(255, 160, 40, .8)); }
+.ring0 .base { stroke: rgba(160, 190, 255, .18); stroke-dasharray: none; stroke-dashoffset: 0; filter: none; }
+.flame0 { position: absolute; left: 50%; top: 50%; width: 120px; height: 144px; margin: -76px 0 0 -60px; filter: drop-shadow(0 10px 40px rgba(255, 110, 20, .75)); }
+.word0 { position: absolute; left: 0; right: 0; top: 600px; text-align: center; }
+.word0 b { display: block; font: 600 76px/1 'Plus Jakarta Sans'; letter-spacing: -.01em; }
+.word0 small { display: block; margin-top: 18px; font: 600 20px/1 'Plus Jakarta Sans'; text-transform: uppercase; color: #f3b552; }
+.line0 { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font: 500 25px/1 'Plus Jakarta Sans'; letter-spacing: .32em; text-transform: uppercase; color: #cdd7ef; }
+.line0 .wd { display: inline-block; margin: 0 .22em; opacity: 0; }
+
+/* iris (S0 -> S1) */
+#s1 { clip-path: circle(var(--r) at 960px 410px); }
+.iriscore { position: absolute; left: 760px; top: 210px; width: 400px; height: 400px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff 0, #ffe6b0 16%, rgba(255, 160, 50, .75) 36%, rgba(255, 110, 20, 0) 68%); }
+.iris { position: absolute; left: calc(960px - var(--r)); top: calc(410px - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 3px #ffc24a, 0 0 50px 14px rgba(255, 120, 30, .8), inset 0 0 60px 10px rgba(255, 150, 40, .55); }
+
+/* ---------- S1 ---------- */
+.s1-bg { position: absolute; inset: 0; background: radial-gradient(1400px 800px at 50% 60%, #0d1d4f, #02050f 70%); }
+.badge { position: absolute; left: 130px; top: 770px; display: flex; align-items: center; gap: 22px; padding: 22px 34px 22px 28px; border-radius: 26px; opacity: 0;
+  background: rgba(9, 17, 42, .86); border: 1px solid rgba(160, 190, 255, .25); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.badge .big { font-size: 92px; }
+.badge > span:last-child { font: 500 21px/1.35 'Plus Jakarta Sans'; color: #c0cbe5; }
+
+/* odometer */
+.odo { display: inline-flex; align-items: flex-start; height: 1.12em; overflow: hidden; vertical-align: top; padding: 0 .08em; margin: 0 -.08em;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
+.odo__c { display: flex; flex-direction: column; }
+.odo__c i, .odo__s { display: block; height: 1.12em; line-height: 1.12em; font-style: inherit; }
+.flame .odo__c i, .flame .odo__s, .odo.fl i, .odo.fl .odo__s { background: var(--g-flame); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; margin-right: -.06em; }
+.flame:has(.odo) { background: none; }
+
+/* ---------- S2 ---------- */
+#burnFull { transform-origin: 50% 50%; }
+.shade2 { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 50% 50%, rgba(2, 5, 15, .55), rgba(2, 5, 15, .85)); opacity: 0; }
+.kin2 { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.kin2 .big { font-size: 236px; letter-spacing: -.035em; font-stretch: 112%; line-height: .9; transform-origin: 0 0; }
+
+/* ---------- S3 ---------- */
+.s3-bg { position: absolute; inset: 0; background: radial-gradient(1000px 700px at 75% 45%, rgba(30, 70, 190, .28), transparent 70%), linear-gradient(180deg, #030817, #02050f); }
+.floor { position: absolute; left: -20%; right: -20%; bottom: -200px; height: 640px; transform: perspective(700px) rotateX(64deg); transform-origin: 50% 100%; opacity: .5;
+  background-image: linear-gradient(rgba(120, 160, 255, .14) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 160, 255, .14) 1px, transparent 1px); background-size: 80px 80px;
+  -webkit-mask: linear-gradient(0deg, #000, transparent 85%); mask: linear-gradient(0deg, #000, transparent 85%); }
+.rows { position: absolute; left: 140px; top: 120px; display: grid; gap: 44px; }
+.row { opacity: 0; }
+.row .big { font-size: 150px; display: block; }
+.row .lab { display: flex; align-items: center; gap: 16px; margin-top: 10px; font: 600 30px/1 'Plus Jakarta Sans'; }
+.row .lab::before { content: ''; width: 46px; height: 2px; background: var(--g-flame); }
+
+/* ---------- S4 ---------- */
+#orbitZoom { transform-origin: 0 0; }
+.top4 { position: absolute; left: 0; right: 0; top: 0; height: 300px; background: linear-gradient(#02050f 66%, rgba(2, 5, 15, 0)); }
+.bot4 { position: absolute; left: 0; right: 0; bottom: 0; height: 640px; background: linear-gradient(0deg, #02050f 12%, rgba(2, 5, 15, .82) 45%, rgba(2, 5, 15, 0)); }
+.shade4 { position: absolute; inset: 0; background: rgba(2, 5, 15, .78); opacity: 0; }
+.strobe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.kin4 { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+.kin4 svg { width: 150px; height: 150px; margin-bottom: 26px; overflow: visible; }
+.kin4 svg path { fill: none; stroke: url(#gRing); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 8px rgba(255, 160, 40, .8)); }
+.kin4 .big { font-size: 250px; }
+
+/* ---------- S5 ---------- */
+.s5-bg { position: absolute; inset: 0; background: radial-gradient(1300px 800px at 50% 40%, #13265e, #02050f 72%); }
+
+/* ---------- S6 ---------- */
+#globeZoom { transform-origin: 1200px 480px; }
+.shade6 { position: absolute; inset: 0; background: radial-gradient(1000px 560px at 260px 200px, rgba(2, 5, 15, .96), rgba(2, 5, 15, 0)), linear-gradient(0deg, rgba(2, 5, 15, .92) 0%, rgba(2, 5, 15, 0) 32%), linear-gradient(180deg, rgba(2, 5, 15, .92) 0%, rgba(2, 5, 15, .5) 22%, rgba(2, 5, 15, 0) 40%),
+  linear-gradient(90deg, rgba(2, 5, 15, .98) 0%, rgba(2, 5, 15, .94) 36%, rgba(2, 5, 15, .5) 50%, rgba(2, 5, 15, 0) 62%); }
+.dim6 { position: absolute; inset: 0; background: rgba(2, 5, 15, .84); opacity: 0; }
+.kin6 { position: absolute; left: 120px; top: 330px; display: grid; gap: 22px; }
+.kin6 .ln { display: flex; gap: .28em; font-size: 116px; font-stretch: 100%; }
+
+/* ---------- S7 ---------- */
+#holoZoom { transform-origin: 1296px 500px; }
+.shade7 { position: absolute; inset: 0; background: radial-gradient(1000px 560px at 260px 200px, rgba(2, 5, 15, .96), rgba(2, 5, 15, 0)), linear-gradient(180deg, rgba(2, 5, 15, .85) 0%, rgba(2, 5, 15, 0) 30%), linear-gradient(90deg, rgba(2, 5, 15, .98) 0%, rgba(2, 5, 15, .95) 40%, rgba(2, 5, 15, .5) 50%, rgba(2, 5, 15, 0) 57%); }
+.list7 { position: absolute; left: 130px; top: 300px; display: grid; gap: 34px; }
+.li { display: flex; align-items: center; gap: 28px; opacity: 0; }
+.li i { width: 14px; height: 76px; border-radius: 4px; background: var(--g-flame); box-shadow: 0 0 20px rgba(255, 140, 30, .7); }
+.li .big { font-size: 80px; font-stretch: 100%; padding-right: .12em; }
+#nzWrap { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+.nzglow { position: absolute; inset: 0; background: linear-gradient(180deg, #ffe7a3, #ffb21e 25%, #ff6a18 60%, #b8290a); filter: blur(3px); clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+.shade7b { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(2, 5, 15, .95) 0%, rgba(2, 5, 15, 0) 34%), linear-gradient(270deg, rgba(2, 5, 15, .95) 0%, rgba(2, 5, 15, .8) 40%, transparent 62%); opacity: 0; }
+.kin7 { position: absolute; right: 130px; top: 360px; text-align: right; }
+.kin7 .big { font-size: 170px; display: block; }
+
+/* skyline wipe S2 -> S3 */
+#s3 { clip-path: none; }
+.skyglow { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #ffe7a3, #ffb21e 25%, #ff6a18 60%, #b8290a); filter: blur(3px); visibility: hidden; }
+
+/* ---------- S8 ---------- */
+.s8-bg { position: absolute; inset: 0; background: radial-gradient(1300px 800px at 50% 45%, #142a68, #02050f 72%); }
+#cam8 { position: absolute; inset: 0; transform-style: preserve-3d; }
+.sweep { position: absolute; top: -20%; bottom: -20%; width: 380px; left: -600px; transform: skewX(-18deg); opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 160, .35), rgba(255, 255, 255, .55), rgba(255, 220, 160, .35), transparent); mix-blend-mode: screen; filter: blur(8px); }
+.wm { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+.wm .big { font-size: 262px; font-stretch: 112%; position: relative; display: inline-block; }
+.wm .base { color: rgba(230, 238, 255, .1); -webkit-text-stroke: 2px rgba(230, 238, 255, .35); }
+.wm .fill { position: absolute; left: 0; top: 0; clip-path: inset(0 100% 0 0); }
+.tagl { position: absolute; left: 0; right: 0; top: 660px; text-align: center; font: 500 40px/1 'Plus Jakarta Sans'; letter-spacing: .28em; text-transform: uppercase; color: #e6ecfb; }
+.tagl .ch { opacity: 0; }
+
+/* ---------- S9 end card ---------- */
+.s9-bg { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 42%, #0f2260, #02050f 70%); }
+.lockup { position: absolute; left: 0; right: 0; top: 250px; display: flex; justify-content: center; align-items: center; gap: 34px; }
+.lockup svg { width: 118px; height: 142px; filter: drop-shadow(0 10px 40px rgba(255, 110, 20, .7)); }
+.lockup .tx { display: grid; }
+.lockup b { font: 600 104px/1 'Plus Jakarta Sans'; letter-spacing: -.01em; }
+.lockup small { font: 600 24px/1 'Plus Jakarta Sans'; text-transform: uppercase; color: #f3b552; margin-top: 16px; white-space: nowrap; }
+.endtag { position: absolute; left: 0; right: 0; top: 480px; text-align: center; }
+.endtag .big { font-size: 112px; }
+.urlpill { position: absolute; left: 50%; top: 690px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; padding: 12px 12px 12px 30px; border-radius: 999px;
+  background: rgba(9, 17, 42, .85); border: 1px solid rgba(160, 190, 255, .28); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9), 0 0 60px -10px rgba(255, 140, 30, .35); opacity: 0;
+  font: 600 32px/1 'Plus Jakarta Sans'; color: #fff; white-space: nowrap; }
+.urlpill .go { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--g-flame); color: #1d0b00; }
+.urlpill .go svg { width: 26px; height: 26px; }
+.urlpill .gl { width: 30px; height: 30px; color: var(--amber); }
+.endtag .w { display: inline-block; }
+#urlTxt { flex: 1; }
+.wipe { position: absolute; inset: 0; pointer-events: none; visibility: hidden; background: linear-gradient(90deg, #ffb21e, #fff6dc 50%, #ffb21e); filter: blur(5px); }
+.credits { position: absolute; left: 0; right: 0; bottom: 54px; text-align: center; font: 500 17px/1.7 'Plus Jakarta Sans'; color: #8e9cbd; opacity: 0; }
+
+/* ---------- FX ---------- */
+#embers { position: absolute; inset: 0; pointer-events: none; }
+#leak { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .0; }
+#leak i { position: absolute; width: 1400px; height: 1000px; border-radius: 50%; filter: blur(40px); }
+#leak i:nth-child(1) { left: -500px; top: -400px; background: radial-gradient(closest-side, rgba(255, 140, 40, .55), transparent); }
+#leak i:nth-child(2) { right: -600px; bottom: -500px; background: radial-gradient(closest-side, rgba(60, 120, 255, .45), transparent); }
+#flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 45%, #fff, #ffd9a0 40%, #ff8a2a 100%); }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, .55) 100%); }
+#grain { position: absolute; inset: -64px; pointer-events: none; opacity: .075; mix-blend-mode: overlay; }
+#fade { position: absolute; inset: 0; background: #000; opacity: 1; pointer-events: none; }
+#caps { position: absolute; left: 0; right: 0; bottom: 66px; height: 60px; pointer-events: none; }
+.cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font: 500 33px/1.3 'Plus Jakarta Sans'; color: #fff; opacity: 0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .9); }
+.cap .cw { opacity: .4; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+    <linearGradient id="gDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2a62ff"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a86ff"/><stop offset=".5" stop-color="#ffb21e"/><stop offset="1" stop-color="#ff6b1a"/></linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 40 48"><path d="M21 2c2 8 13 13 13 27a14 14 0 0 1-28 0c0-7 4-11 7-14 0 4 2 7 4 8-1-8 2-14 4-21Z" fill="url(#gFlame)"/><path d="M20 27s-6 6-6 10a6 6 0 0 0 12 0c0-4-6-10-6-10Z" fill="url(#gDrop)"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<div id="stage">
+  <div id="cam">
+
+    <!-- S0: cold open -->
+    <section class="sc" id="s0">
+      <div class="s0-glow"></div>
+      <div class="s0-group">
+        <div class="streak"></div>
+        <div class="logo0"><svg class="ring0" viewBox="0 0 200 200"><circle class="base" cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="92"/></svg><svg class="flame0" viewBox="0 0 40 48"><use href="#logo"/></svg></div>
+        <div class="spark"></div>
+        <div class="word0"><b id="w0">PetroNova</b><small id="w0s">Oil &amp; Gas</small></div>
+        <p class="line0" id="line0"></p>
+      </div>
+    </section>
+
+    <!-- S1: the site opens -->
+    <section class="sc" id="s1">
+      <div class="s1-bg"></div>
+      <div class="persp"><div class="browser" id="b1" style="--w:1440px;left:240px;top:115px">
+        <div class="bar"><i></i><i></i><i></i><span class="url"><svg><use href="#lock"/></svg>gas-seven-henna.vercel.app</span></div>
+        <div class="scr" data-clip="intro"></div>
+      </div></div>
+      <div class="badge" id="badge"><span class="big flame" data-odo="52">52</span><span>Years of<br>energy expertise</span></div>
+    </section>
+
+    <!-- S2: energy beyond limits -->
+    <section class="sc" id="s2">
+      <div class="full" id="burnFull" data-clip="burn"></div>
+      <div class="shade2" id="shade2"></div>
+      <div class="kin2" id="kin2"><div class="big" id="k2a">Energy</div><div class="big flame" id="k2b">Beyond</div><div class="big" id="k2c">Limits</div></div>
+      <div class="tag" id="tag2" style="right:120px;top:190px">WebGL ember-burn scene transitions</div>
+    </section>
+
+    <!-- S3: stats -->
+    <section class="sc" id="s3">
+      <div class="s3-bg"></div><div class="floor"></div>
+      <div class="persp"><div class="browser" id="b3" style="--w:1000px;left:860px;top:250px">
+        <div class="bar"><i></i><i></i><i></i><span class="url"><svg><use href="#lock"/></svg>gas-seven-henna.vercel.app</span></div>
+        <div class="scr" data-clip="stats"></div>
+      </div></div>
+      <div class="rows">
+        <div class="row"><span class="big flame" data-odo="1M+">1M+</span><div class="lab">Barrels a day</div></div>
+        <div class="row"><span class="big flame" data-odo="35+">35+</span><div class="lab">Countries</div></div>
+        <div class="row"><span class="big flame" data-odo="11,000+">11,000+</span><div class="lab">People</div></div>
+      </div>
+      <div class="tag" id="tag3" style="left:1320px;top:900px">Odometer counters</div>
+    </section>
+
+    <!-- S4: one promise -->
+    <section class="sc" id="s4">
+      <div class="full" id="orbitZoom" data-clip="orbit"></div>
+      <div class="top4"></div><div class="bot4"></div>
+      <div class="tag" id="tag4" style="left:50%;top:860px;transform:translateX(-50%)">Orbit navigation around a live 3D Earth</div>
+      <div class="shade4" id="shade4"></div>
+      <div class="strobe" id="strobe"></div>
+      <div class="kin4" id="kin4">
+        <svg viewBox="0 0 24 24"><path pathLength="100" d="M12 2.5 4.5 5.5v6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10v-6Z"/><path pathLength="100" d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <div class="big" id="k4a">Safety</div><div class="big flame" id="k4b">First</div>
+      </div>
+    </section>
+
+    <!-- S5: value chain (the drop) -->
+    <section class="sc" id="s5">
+      <div class="s5-bg"></div>
+      <div class="persp">
+        <div class="browser" id="b5" style="--w:1400px;left:260px;top:110px">
+          <div class="bar"><i></i><i></i><i></i><span class="url"><svg><use href="#lock"/></svg>gas-seven-henna.vercel.app/#chain</span></div>
+          <div class="scr" data-clip="chain"></div>
+        </div>
+        <div class="phone" id="p5" style="--w:340px;left:1400px;top:170px"><span class="island"></span><div class="scr" data-clip="m_cards"></div></div>
+      </div>
+      <div class="kick" id="k5" style="left:120px;top:52px">02 · From reservoir to the road</div>
+      <div class="tag" id="tag5" style="left:1080px;top:42px">Pinned horizontal scroll · stacking cards</div>
+    </section>
+
+    <!-- S6: presence + projects -->
+    <section class="sc" id="s6">
+      <div class="full" id="globeZoom" data-clip="presence"></div>
+      <div class="shade6"></div>
+      <div class="kin6" id="kin6">
+        <div class="ln big" id="k6a"><span class="flame">Five</span><span>regions.</span></div>
+        <div class="ln big" id="k6b"><span class="outline">One</span><span>standard.</span></div>
+      </div>
+      <div class="tag" id="tag6" style="left:120px;top:760px">Real-time WebGL Earth</div>
+      <div class="dim6" id="dim6"></div>
+      <div class="persp"><div class="browser" id="b6" style="--w:1280px;left:320px;top:165px">
+        <div class="bar"><i></i><i></i><i></i><span class="url"><svg><use href="#lock"/></svg>gas-seven-henna.vercel.app/#projects</span></div>
+        <div class="scr" data-clip="projects"></div>
+      </div></div>
+      <div class="kick" id="k6" style="left:320px;top:110px">03 · Flagship projects</div>
+      <div class="tag" id="tag6b" style="right:320px;top:96px">3D card deck · drag, swipe, autoplay</div>
+    </section>
+
+    <!-- S7: innovation + net zero -->
+    <section class="sc" id="s7">
+      <div class="full" id="holoZoom" data-clip="innovation"></div>
+      <div class="shade7"></div>
+      <div class="list7" id="list7">
+        <div class="li"><i></i><span class="big">Smarter drilling.</span></div>
+        <div class="li"><i></i><span class="big">Captured carbon.</span></div>
+        <div class="li"><i></i><span class="big">Clean hydrogen.</span></div>
+      </div>
+      <div class="tag" id="tag7" style="left:130px;top:830px">Holographic WebGL globe</div>
+      <div class="nzglow" id="nzGlow"></div>
+      <div class="full" id="nzWrap" data-clip="roadmap"></div>
+      <div class="shade7b" id="shade7b"></div>
+      <div class="kin7" id="kin7"><span class="big" id="k7a">Net zero</span><span class="big flame" id="k7b">by 2050</span></div>
+    </section>
+
+    <!-- S8: finale -->
+    <section class="sc" id="s8">
+      <div class="s8-bg"></div>
+      <div class="persp" style="perspective:2000px"><div id="cam8">
+        <div class="browser" id="b8" style="--w:1180px;left:370px;top:190px">
+          <div class="bar"><i></i><i></i><i></i><span class="url"><svg><use href="#lock"/></svg>gas-seven-henna.vercel.app</span></div>
+          <div class="scr" data-clip="burn"></div>
+        </div>
+        <div class="phone" id="p8a" style="--w:300px;left:120px;top:300px"><span class="island"></span><div class="scr" data-clip="m_intro"></div></div>
+        <div class="phone" id="p8b" style="--w:300px;left:1500px;top:250px"><span class="island"></span><div class="scr" data-clip="m_menu"></div></div>
+      </div></div>
+      <div class="sweep" id="sweep8"></div>
+      <div class="wm" id="wm"><span class="big" id="wmBox"><span class="base" id="wmBase">PetroNova</span><span class="fill flame" id="wmFill">PetroNova</span></span></div>
+      <p class="tagl" id="tagl">Powering a brighter tomorrow</p>
+    </section>
+
+    <!-- S9: end card -->
+    <section class="sc" id="s9">
+      <div class="s9-bg"></div>
+      <div class="lockup" id="lock9"><svg viewBox="0 0 40 48"><use href="#logo"/></svg><div class="tx"><b>PetroNova</b><small id="oag">Oil &amp; Gas</small></div></div>
+      <div class="endtag" id="endtag"><span class="big"><span class="w">Energy</span> <span class="w flame">Beyond</span> <span class="w">Limits</span></span></div>
+      <div class="urlpill" id="urlpill"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19"/></svg><span id="urlTxt">gas-seven-henna.vercel.app</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      <p class="credits" id="credits">Music: “Discovery” by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au<br>Voice-over: AI voice (Kokoro). PetroNova is a demonstration brand; all figures are illustrative.</p>
+    </section>
+
+    <div class="iris" id="iris"></div><div class="iriscore" id="irisCore"></div>
+    <div class="skyglow" id="skyglow"></div>
+  </div>
+
+  <canvas id="embers" width="1920" height="1080"></canvas>
+  <div id="leak"><i></i><i></i></div>
+  <div id="flash"></div>
+  <div id="vig"></div>
+  <div id="caps"></div>
+  <div id="grain"></div>
+  <div id="fade"></div>
+</div>
+
+<script src="/gas/assets/vendor/gsap.min.js"></script>
+<script src="/gas/assets/vendor/SplitText.min.js"></script>
+<script src="comp.js"></script>
+</body>
+</html>
