@@ -67,13 +67,41 @@
 
   /* ---------------- helpers ---------------- */
   const fmt = (v, dec) => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+  // Counters are odometers: every digit is a reel that spins and settles, left to right.
+  // Screen readers get the plain figure; the reels are hidden from them.
+  function buildOdo(el) {
+    const str = fmt(parseFloat(el.dataset.count), +el.dataset.dec || 0), suf = el.dataset.suffix || '';
+    const box = document.createElement('span');
+    box.className = 'odo'; box.setAttribute('aria-hidden', 'true');
+    const digits = [...str].filter(c => /\d/.test(c)).length;
+    const reels = [];
+    let k = 0;
+    for (const c of str) {
+      if (!/\d/.test(c)) { const s = document.createElement('span'); s.className = 'odo__s'; s.textContent = c; box.appendChild(s); continue; }
+      const loops = k === digits - 1 ? 2 : 1, seq = [];
+      for (let l = 0; l < loops; l++) for (let n = 0; n < 10; n++) seq.push(n);
+      for (let n = 0; n <= +c; n++) seq.push(n);
+      const r = document.createElement('span');
+      r.className = 'odo__c';
+      r.innerHTML = seq.map(n => `<i>${n}</i>`).join('');
+      box.appendChild(r); reels.push({ r, n: seq.length, k: k++ });
+    }
+    const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = str + suf;
+    el.textContent = '';
+    el.append(box);
+    if (suf) { const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = suf; el.append(s); }
+    el.append(sr);
+    el.classList.add('has-odo');
+    el._odo = { reels, digits };
+  }
   function countUp(el, dur = 2) {
-    const to = parseFloat(el.dataset.count), dec = +el.dataset.dec || 0, suf = el.dataset.suffix || '';
-    const fin = () => { el.textContent = fmt(to, dec) + suf; };
-    if (RM) return fin();
-    const live = dec || (to < 10 ? 1 : 0);
-    const o = { v: 0 };
-    gsap.to(o, { v: to, duration: dur, ease: 'power3.out', onUpdate: () => { el.textContent = fmt(o.v, live) + suf; }, onComplete: fin });
+    if (RM) { el.textContent = fmt(parseFloat(el.dataset.count), +el.dataset.dec || 0) + (el.dataset.suffix || ''); return; }
+    if (!el._odo) buildOdo(el);
+    const { reels, digits } = el._odo;
+    reels.forEach(({ r, n, k }) => gsap.fromTo(r, { yPercent: 0 }, {
+      yPercent: -100 * (n - 1) / n, ease: 'power4.out', overwrite: true,
+      duration: dur * (.7 + .3 * (digits > 1 ? k / (digits - 1) : 1)), delay: k * .06,
+    }));
   }
   function scramble(el, text, dur = .7) {
     if (RM) { el.textContent = text; return; }
@@ -88,6 +116,46 @@
         el.textContent = s;
       },
       onComplete: () => { el.textContent = text; },
+    });
+  }
+  // Skyline reveal: the photo rises out of the ground as a refinery silhouette (thin stacks first,
+  // then towers and tank blocks), with a molten rim leading the edge. Built once per element.
+  const expoIO = gsap.parseEase('expo.inOut');
+  function skyline(el) {
+    const img = $(':scope > img', el);
+    if (!img) return null;
+    const wrap = document.createElement('span'), glow = document.createElement('span');
+    wrap.className = 'sky__in'; glow.className = 'sky__glow';
+    el.insertBefore(glow, img); el.insertBefore(wrap, img); wrap.appendChild(img);
+    const W = el.offsetWidth || 400, n = clamp(Math.round(W / 34), 9, 22);
+    let seed = 1 + Math.abs((W * 131 + n * 7919) % 2147483646);
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const cols = [];
+    for (let i = 0; i < n; i++) {
+      const r = rnd();
+      const kind = r < .3 ? 0 : r < .75 ? 1 : 2; // 0 stack, 1 tower, 2 tank block
+      cols.push({ w: [.38, 1, 1.75][kind], lag: [0, .1, .2][kind] + rnd() * [.1, .18, .2][kind] });
+    }
+    const tw = cols.reduce((a, c) => a + c.w, 0);
+    let x = 0;
+    cols.forEach(c => { c.x0 = x; x += c.w / tw * 100; c.x1 = x; });
+    const span = .58, rim = 3.2; // rim height in % of the photo, only while a column is moving
+    const poly = (t, glowing) => {
+      const pts = ['0% 100%'];
+      cols.forEach(c => {
+        const p = expoIO(clamp((t - c.lag) / span, 0, 1));
+        const y = Math.max(0, 100 - p * 100 - (glowing ? rim * Math.sin(Math.PI * p) : 0)).toFixed(2);
+        pts.push(`${c.x0.toFixed(2)}% ${y}%`, `${c.x1.toFixed(2)}% ${y}%`);
+      });
+      pts.push('100% 100%');
+      return `polygon(${pts.join(',')})`;
+    };
+    const o = { t: 0 };
+    const draw = () => { wrap.style.clipPath = poly(o.t, false); glow.style.clipPath = poly(o.t, true); };
+    draw();
+    return gsap.to(o, {
+      t: 1, duration: 2.1, ease: 'none', paused: true, onUpdate: draw,
+      onComplete: () => { wrap.style.clipPath = 'none'; glow.remove(); },
     });
   }
 
@@ -181,24 +249,45 @@
   orbit.addEventListener('mouseleave', () => moveInd(activeNav));
   activeNav.setAttribute('aria-current', 'true');
 
-  // header states
-  let lastY = 0;
+  // header states: the header stays put; it only firms up its glass and tracks reading progress
+  const hdrProg = $('#hdrProg');
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: self => {
-      const y = self.scroll();
-      hdr.classList.toggle('is-scrolled', y > 60);
-      const menuOpen = !$('#mnav').hidden || !$('#portalMenu').hidden;
-      if (y < 700 || y < lastY - 4 || menuOpen) hdr.classList.remove('is-hidden');
-      else if (y > lastY + 4) hdr.classList.add('is-hidden');
-      lastY = y;
+      hdr.classList.toggle('is-scrolled', self.scroll() > 60);
+      hdrProg.style.width = (self.progress * 100).toFixed(2) + '%';
     },
   });
 
+  // current-section label in the bar (tablet and phone): the old name rolls out, the new one rolls in
+  const NOW = { home: 'Home', about: 'Our Energy', services: 'Services', chain: 'Value Chain', projects: 'Projects', presence: 'Presence', innovation: 'Innovation', sustainability: 'Net Zero', careers: 'Careers', insights: 'Insights', connect: 'Connect' };
+  const nowN = $('#hdrNowN'), nowRoll = $('#hdrNow .hdr__roll');
+  const mLinks = $$('.mnav__links a');
+  let nowB = $('b', nowRoll), nowId = 'home';
+  function setNow(sec, i, dir) {
+    if (sec.id === nowId) return;
+    nowId = sec.id;
+    const cur = mLinks.find(a => a.hash === '#' + sec.id) || mLinks.find(a => a.hash === '#' + sec.dataset.section);
+    mLinks.forEach(a => a.classList.toggle('is-cur', a === cur));
+    const nb = document.createElement('b');
+    nb.textContent = NOW[sec.id] || sec.id;
+    nowN.textContent = pad(i + 1);
+    if (RM) { nowB.replaceWith(nb); nowB = nb; return; }
+    const d = dir < 0 ? -1 : 1, old = nowB, w0 = nowRoll.offsetWidth;
+    old.classList.add('is-out');
+    nowRoll.appendChild(nb); nowB = nb;
+    gsap.fromTo(nowRoll, { width: w0 }, { width: nb.offsetWidth, duration: .7, ease: 'expo.out', clearProps: 'width' });
+    gsap.fromTo(nb, { yPercent: 105 * d, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out' });
+    gsap.to(old, { yPercent: -105 * d, opacity: 0, duration: .5, ease: 'expo.out', onComplete: () => old.remove() });
+    gsap.fromTo(nowN, { scale: .4, rotate: -120 * d }, { scale: 1, rotate: 0, duration: .8, ease: 'back.out(2.2)' });
+  }
+
   // section spy
-  $$('[data-section]').forEach(sec => ScrollTrigger.create({
-    trigger: sec, start: 'top 50%', end: 'bottom 50%',
-    onToggle: self => { if (self.isActive) setNav(sec.dataset.section); },
+  const secs = $$('[data-section]');
+  secs.forEach((sec, i) => ScrollTrigger.create({
+    // the last section owns everything down to the footer
+    trigger: sec, start: 'top 50%', end: i === secs.length - 1 ? 'max' : 'bottom 50%',
+    onToggle: self => { if (self.isActive) { setNav(sec.dataset.section); setNow(sec, i, self.direction); } },
   }));
 
   // nav globe (small textures: it is only 112px wide)
@@ -227,15 +316,15 @@
   const burger = $('#burger'), mnav = $('#mnav');
   function openMenu() {
     mnav.hidden = false; burger.setAttribute('aria-expanded', 'true'); burger.setAttribute('aria-label', 'Close menu');
-    hdr.classList.remove('is-hidden'); lock(true);
-    gsap.fromTo(mnav, { clipPath: 'circle(0px at calc(100% - 45px) 45px)' }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight) * 1.1}px at calc(100% - 45px) 45px)`, duration: RM ? 0 : .9, ease: 'expo.inOut' });
+    lock(true);
+    gsap.fromTo(mnav, { clipPath: 'circle(0px at calc(100% - 41px) 41px)' }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight) * 1.1}px at calc(100% - 41px) 41px)`, duration: RM ? 0 : .9, ease: 'expo.inOut' });
     gsap.fromTo($$('.mnav__links a, .mnav .btn', mnav), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: RM ? 0 : .8, ease: 'expo.out', stagger: .05, delay: .25 });
     gsap.fromTo('.mnav__orbit i', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: RM ? 0 : 1.4, stagger: .1, ease: 'expo.out' });
   }
   function closeMenu() {
     if (mnav.hidden) return;
     burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu');
-    gsap.to(mnav, { clipPath: 'circle(0px at calc(100% - 45px) 45px)', duration: RM ? 0 : .7, ease: 'expo.inOut', onComplete: () => { mnav.hidden = true; } });
+    gsap.to(mnav, { clipPath: 'circle(0px at calc(100% - 41px) 41px)', duration: RM ? 0 : .7, ease: 'expo.inOut', onComplete: () => { mnav.hidden = true; } });
     lock(false);
   }
   burger.addEventListener('click', () => mnav.hidden ? openMenu() : closeMenu());
@@ -358,6 +447,10 @@
       .from('.nz__bar i', { scaleX: 0, duration: 1.6, ease: 'expo.inOut' }, 1)
       .add(() => $$('.stats__page:first-child [data-count]').forEach(el => countUp(el, 2.2)), .9)
       .add(sceneProgress, 1);
+    // on tablets and phones the glass bar opens out from its centre like a capsule
+    if (matchMedia('(max-width: 1120px)').matches) {
+      tl.fromTo(hdr, { clipPath: 'inset(0% 46% 0% 46% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
+    }
     embers();
   }
 
@@ -404,14 +497,34 @@
     });
     ScrollTrigger.batch('[data-fade]', {
       start: 'top 90%', once: true,
-      onEnter: els => gsap.fromTo(els, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: .09, clearProps: 'transform' }),
+      onEnter: els => {
+        // after a long jump the batch holds everything passed on the way: show those at once,
+        // and keep the stagger short for what is actually on screen
+        const on = els.filter(e => e.getBoundingClientRect().bottom > 0);
+        gsap.set(els.filter(e => !on.includes(e)), { opacity: 1 });
+        gsap.fromTo(on, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: Math.min(.09, .5 / on.length), clearProps: 'transform' });
+      },
     });
     $$('[data-clip]').forEach(el => {
+      const img = $(':scope > img', el), rise = skyline(el);
+      if (!rise) return;
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 82%', once: true } });
-      tl.to(el, { clipPath: 'inset(0% 0 0 0 round 48px)', duration: 1.6, ease: 'expo.inOut' })
-        .from($('img', el), { scale: 1.35, duration: 2, ease: 'expo.out' }, '<.2');
-      gsap.fromTo($('img', el), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
+      tl.add(rise.play(), 0)
+        .from(img, { scale: 1.3, duration: 2.4, ease: 'expo.out' }, .15);
+      gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
     });
+    $$('[data-sky]').forEach((el, i) => {
+      const rise = skyline(el);
+      if (rise) ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.delayedCall((i % 3) * .14, () => rise.play()) });
+    });
+    // long reads light up word by word as you scroll; the lit edge glows like an ember
+    $$('[data-lit]').forEach(el => SplitText.create(el, {
+      type: 'words', wordsClass: 'lw', autoSplit: true,
+      onSplit: self => gsap.fromTo(self.words, { opacity: .16, color: '#ff9a2e' }, {
+        opacity: 1, color: '#dde5f7', ease: 'none', stagger: .25, duration: 1,
+        scrollTrigger: { trigger: el, start: 'top 84%', end: 'bottom 52%', scrub: .5 },
+      }),
+    }));
     $$('[data-float]').forEach((el, i) => gsap.to(el, { y: i % 2 ? 12 : -14, duration: 3.2 + i * .6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     gsap.from('.about__portrait', { xPercent: -30, opacity: 0, rotate: -6, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.about__visual', start: 'top 70%', once: true } });
     gsap.from('.about__badge', { scale: 0, rotate: -120, duration: 1.4, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.about__visual', start: 'top 70%', once: true } });
@@ -422,11 +535,43 @@
       ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) });
     });
 
-    // service cards deal in from below
-    gsap.from('.card', {
-      y: 120, opacity: 0, rotationX: -24, transformPerspective: 900, transformOrigin: '50% 100%',
-      duration: 1.4, ease: 'expo.out', stagger: .1,
-      scrollTrigger: { trigger: '#svcCards', start: 'top 86%', once: true },
+    // service cards: a light scan crosses each card as it arrives (on touch screens, where there is no hover spotlight)
+    const scan = card => {
+      if (FINE) return;
+      const spot = $('.card__spot', card);
+      gsap.timeline()
+        .set(spot, { opacity: 1 })
+        .fromTo(card, { '--mx': '-30%', '--my': '0%' }, { '--mx': '130%', '--my': '100%', duration: 1.5, ease: 'power2.inOut' })
+        .to(spot, { opacity: 0, duration: .6, clearProps: 'opacity' }, '-=.5');
+    };
+    const cards = $$('.card');
+    // wide screens: the four cards deal in from below together
+    mm.add('(min-width: 761px), (max-height: 559px)', () => {
+      gsap.from(cards, {
+        y: 120, opacity: 0, rotationX: -24, transformPerspective: 900, transformOrigin: '50% 100%',
+        duration: 1.4, ease: 'expo.out', stagger: .1,
+        scrollTrigger: { trigger: '#svcCards', start: 'top 86%', once: true },
+        onStart: () => cards.forEach((c, i) => gsap.delayedCall(.5 + i * .12, () => scan(c))),
+      });
+    });
+    // phones: the cards stick and stack; each one sinks back into the deck as the next slides over it
+    mm.add('(max-width: 760px) and (min-height: 560px)', () => {
+      // a stuck card reports its stuck position, so scroll positions come from the layout instead
+      const deck = $('#svcCards');
+      const base = () => deck.getBoundingClientRect().top + scrollY;
+      const gap = () => parseFloat(getComputedStyle(deck).rowGap) || 0;
+      const natTop = j => { let t = 0; for (let k = 0; k < j; k++) t += cards[k].offsetHeight + gap(); return base() + t; };
+      const stick = j => parseFloat(getComputedStyle(cards[j]).top) || 90;
+      cards.forEach((c, i) => {
+        gsap.from(c, {
+          y: 90, opacity: 0, rotationX: 16, transformPerspective: 900, duration: 1.3, ease: 'expo.out',
+          scrollTrigger: { start: () => natTop(i) - innerHeight * .94, once: true, onEnter: () => gsap.delayedCall(.35, () => scan(c)) },
+        });
+        if (i < cards.length - 1) gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, {
+          scale: .9, filter: 'brightness(.45)', ease: 'none',
+          scrollTrigger: { start: () => natTop(i + 1) - innerHeight, end: () => natTop(i + 1) - stick(i + 1), scrub: true },
+        });
+      });
     });
 
     // background parallax
@@ -948,6 +1093,19 @@
     });
   }
 
+  /* ---------------- tap ripple: a soft flare spreads from where the button was pressed ---------------- */
+  if (!RM) document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn');
+    if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.hypot(r.width, r.height) * 2.2;
+    const k = document.createElement('span');
+    k.className = 'ripple';
+    k.style.width = k.style.height = d + 'px';
+    b.appendChild(k);
+    gsap.fromTo(k, { x: e.clientX - r.left, y: e.clientY - r.top, xPercent: -50, yPercent: -50, scale: 0, opacity: .9 },
+      { scale: 1, opacity: 0, duration: 1.1, ease: 'expo.out', onComplete: () => k.remove() });
+  }, { passive: true });
+
   /* ---------------- back to top ---------------- */
   const totop = $('#totop'), totopP = $('#totopP');
   ScrollTrigger.create({
@@ -956,9 +1114,25 @@
   });
   totop.addEventListener('click', () => goTo($('#home')));
 
+  /* ---------------- brand lockup: "Oil & Gas" spans the wordmark exactly ---------------- */
+  function fitBrand() {
+    const r = document.createRange();
+    $$('.brand__txt').forEach(t => {
+      const b = $('b', t), sm = $('small', t);
+      if (!b || !sm || !b.offsetWidth) return;
+      sm.style.letterSpacing = '0px'; sm.style.marginRight = '0px';
+      r.selectNodeContents(b); const bw = r.getBoundingClientRect().width;
+      r.selectNodeContents(sm); const sw = r.getBoundingClientRect().width;
+      const n = sm.textContent.length;
+      const ls = clamp((bw - sw) / (n - 1), 1, 14);
+      sm.style.letterSpacing = ls.toFixed(2) + 'px'; sm.style.marginRight = -ls.toFixed(2) + 'px';
+    });
+  }
+
   /* =========================================================
      BOOT
      ========================================================= */
+  fitBrand();
   layoutOrbit();
   makeNavGlobe();
   marquee();
@@ -970,13 +1144,13 @@
   let rT0;
   addEventListener('resize', () => {
     clearTimeout(rT0);
-    rT0 = setTimeout(() => { layoutOrbit(); makeNavGlobe(); flameFix(); }, 120);
+    rT0 = setTimeout(() => { layoutOrbit(); makeNavGlobe(); flameFix(); fitBrand(); }, 120);
   });
   // triggers were created out of page order (the nav spy exists before the pinned chain), so sort them
   // by position before measuring, otherwise everything after the pin is off by the pin's length
   const reflow = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
   reflow();
-  if (document.fonts) document.fonts.ready.then(() => { layoutOrbit(); reflow(); });
+  if (document.fonts) document.fonts.ready.then(() => { layoutOrbit(); fitBrand(); reflow(); });
   addEventListener('load', reflow);
 
   runLoader(() => {
